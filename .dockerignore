@@ -1,0 +1,11 @@
+.git
+.gitignore
+**/.DS_Store
+**/__pycache__
+**/*.pyc
+**/.venv
+**/venv
+02-ml-project/output
+.env
+.env.*
+*.ipynb

@@ -1,0 +1,10 @@
+.DS_Store
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+02-ml-project/output/model.joblib
+02-ml-project/output/metrics.json
