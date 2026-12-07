@@ -8,7 +8,4 @@ __pycache__/
 *.py[cod]
 02-ml-project/output/model.joblib
 02-ml-project/output/metrics.json
-/Users/spandan/CRIO/ML-204/Docker-CRIO/Docker-CRIO/INSTRUCTOR_GUIDE.md
-/Users/spandan/CRIO/ML-204/Docker-CRIO/Docker-CRIO/INSTRUCTOR_RUNBOOK.md
-/Users/spandan/CRIO/ML-204/Docker-CRIO/Docker-CRIO/03-docker-image/DOCKERFILE_WALKTHROUGH.md
-/Users/spandan/CRIO/ML-204/Docker-CRIO/Docker-CRIO/02-ml-project/FILE_BY_FILE.md
+Doc/
