@@ -1,0 +1,332 @@
+{
+  "info": {
+    "name": "QCare API - Session 5",
+    "description": "Test the QCare API. Change the baseUrl variable to point at your laptop or the cloud.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8000"
+    },
+    {
+      "key": "brokenUrl",
+      "value": "http://localhost:8001"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Working service",
+      "item": [
+        {
+          "name": "Health check",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Model is loaded\", () => pm.expect(pm.response.json().model_loaded).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "description": "Is the service ready? Needs Milestone 3."
+          }
+        },
+        {
+          "name": "Predict - real patient",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Probability is 0.6849\", () => pm.expect(pm.response.json().probability).to.eql(0.6849));",
+                  "pm.test(\"Answer has all 4 fields\", () => pm.expect(pm.response.json()).to.have.all.keys(\"label\", \"probability\", \"threshold_used\", \"model_version\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/predict",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "predict"
+              ]
+            },
+            "description": "A valid patient. Needs Milestone 2.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"age\": 57,\n  \"los_days\": 9.4,\n  \"charlson_idx\": 3,\n  \"prior_admissions\": 3,\n  \"emergency_visits\": 2,\n  \"num_medications\": 14,\n  \"num_procedures\": 2,\n  \"num_lab_tests\": 51,\n  \"systolic_bp\": 142,\n  \"hba1c\": 7.4,\n  \"gender\": \"F\",\n  \"insurance\": \"Medicare\",\n  \"department\": \"Cardiology\",\n  \"discharge_to\": \"Home-care\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Predict - three typos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 422\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"Three errors reported at once\", () => pm.expect(pm.response.json().detail.length).to.eql(3));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/predict",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "predict"
+              ]
+            },
+            "description": "Age 230, gender Male, insurance Medcare.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"age\": 230,\n  \"los_days\": 9.4,\n  \"charlson_idx\": 3,\n  \"prior_admissions\": 3,\n  \"emergency_visits\": 2,\n  \"num_medications\": 14,\n  \"num_procedures\": 2,\n  \"num_lab_tests\": 51,\n  \"systolic_bp\": 142,\n  \"hba1c\": 7.4,\n  \"gender\": \"Male\",\n  \"insurance\": \"Medcare\",\n  \"department\": \"Cardiology\",\n  \"discharge_to\": \"Home-care\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Predict - missing field",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 422\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"age is named in the error\", () => pm.expect(pm.response.text()).to.include(\"age\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/predict",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "predict"
+              ]
+            },
+            "description": "No age.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"los_days\": 9.4,\n  \"charlson_idx\": 3,\n  \"prior_admissions\": 3,\n  \"emergency_visits\": 2,\n  \"num_medications\": 14,\n  \"num_procedures\": 2,\n  \"num_lab_tests\": 51,\n  \"systolic_bp\": 142,\n  \"hba1c\": 7.4,\n  \"gender\": \"F\",\n  \"insurance\": \"Medicare\",\n  \"department\": \"Cardiology\",\n  \"discharge_to\": \"Home-care\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Predict - extra field",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 422\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"shoe_size is named in the error\", () => pm.expect(pm.response.text()).to.include(\"shoe_size\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/predict",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "predict"
+              ]
+            },
+            "description": "shoe_size is not in the contract.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"age\": 57,\n  \"los_days\": 9.4,\n  \"charlson_idx\": 3,\n  \"prior_admissions\": 3,\n  \"emergency_visits\": 2,\n  \"num_medications\": 14,\n  \"num_procedures\": 2,\n  \"num_lab_tests\": 51,\n  \"systolic_bp\": 142,\n  \"hba1c\": 7.4,\n  \"gender\": \"F\",\n  \"insurance\": \"Medicare\",\n  \"department\": \"Cardiology\",\n  \"discharge_to\": \"Home-care\",\n  \"shoe_size\": 9\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Predict - wrong method",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 405\", () => pm.response.to.have.status(405));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/predict",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "predict"
+              ]
+            },
+            "description": "GET instead of POST: the path exists, but not for GET."
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Broken service (port 8001)",
+      "description": "First run: QCARE_MODEL=missing.pkl uvicorn app.main:app --port 8001",
+      "item": [
+        {
+          "name": "Health check - no model",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 503\", () => pm.response.to.have.status(503));",
+                  "pm.test(\"The missing file is named\", () => pm.expect(pm.response.text()).to.include(\"missing.pkl\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{brokenUrl}}/health",
+              "host": [
+                "{{brokenUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "description": "Expect 503 and the reason."
+          }
+        },
+        {
+          "name": "Predict - no model",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 503\", () => pm.response.to.have.status(503));",
+                  "pm.test(\"The missing file is named\", () => pm.expect(pm.response.text()).to.include(\"missing.pkl\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{brokenUrl}}/predict",
+              "host": [
+                "{{brokenUrl}}"
+              ],
+              "path": [
+                "predict"
+              ]
+            },
+            "description": "500 before Milestone 3, 503 after.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"age\": 57,\n  \"los_days\": 9.4,\n  \"charlson_idx\": 3,\n  \"prior_admissions\": 3,\n  \"emergency_visits\": 2,\n  \"num_medications\": 14,\n  \"num_procedures\": 2,\n  \"num_lab_tests\": 51,\n  \"systolic_bp\": 142,\n  \"hba1c\": 7.4,\n  \"gender\": \"F\",\n  \"insurance\": \"Medicare\",\n  \"department\": \"Cardiology\",\n  \"discharge_to\": \"Home-care\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

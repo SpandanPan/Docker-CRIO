@@ -9,3 +9,5 @@ __pycache__/
 02-ml-project/output/model.joblib
 02-ml-project/output/metrics.json
 Doc/
+
+# Instructor notes live in Doc/ (ignored above)

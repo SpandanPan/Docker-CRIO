@@ -1,0 +1,19 @@
+# The API image: last session's model image + FastAPI + our app.
+# Build:  docker build -f Dockerfile.api -t qcare-api:0.1.0 .
+# The next line is the whole idea: start from the model image.
+FROM qcare-model:0.1.0
+
+# Installing packages needs root, so switch, install, and switch back below
+USER root
+COPY requirements.txt ./requirements-api.txt
+RUN pip install --no-cache-dir -r requirements-api.txt
+
+COPY app/ ./app/
+
+ENV MODEL_VERSION=0.1.0
+USER appuser
+EXPOSE 8000
+
+# 0.0.0.0 = accept calls from outside the container.
+# PORT is set by cloud hosts; on our laptop it is empty, so we use 8000.
+CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]

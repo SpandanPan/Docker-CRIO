@@ -15,6 +15,7 @@ docker stop web-demo
 docker rm web-demo
 docker build -t crio-ml-trainer:1.0.0 -f 03-docker-image/Dockerfile .
 docker history crio-ml-trainer:1.0.0
+docker exec -it ml-container bash
 ```
 
 `docker run` creates and starts a new container. `docker start` starts an existing stopped container. `--rm` removes a container after exit. `-p HOST:CONTAINER` maps a port. `-v HOST:CONTAINER` mounts a host path.

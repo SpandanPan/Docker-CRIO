@@ -11,6 +11,14 @@ Beginner-friendly Docker workshop materials for **ML-204: Model Deployment I —
 4. Use `02-docker-hub/DOCKER_HUB_DEMO.md` for the registry demonstration.
 5. Use `03-python-container/` for a safe, self-contained demo that does not require the CRIO QCare data.
 
+## Session 5: FastAPI
+
+Put an API in front of a model, package it, and deploy it.
+
+1. [`07-qcare-model/`](07-qcare-model/README.md): the model image, `qcare-model:0.1.0`
+2. [`08-qcare-api/`](08-qcare-api/README.md): **start here.** Setup and Milestones 1 to 5
+3. [`08-qcare-api/DEPLOY.md`](08-qcare-api/DEPLOY.md): push to Docker Hub and deploy to the cloud
+
 ## Student setup
 Choose the guide for your operating system:
 - [macOS](00-prerequisites/install-macos.md)

@@ -1,0 +1,16 @@
+{
+  "age": 230,
+  "los_days": 9.4,
+  "charlson_idx": 3,
+  "prior_admissions": 3,
+  "emergency_visits": 2,
+  "num_medications": 14,
+  "num_procedures": 2,
+  "num_lab_tests": 51,
+  "systolic_bp": 142,
+  "hba1c": 7.4,
+  "gender": "Male",
+  "insurance": "Medcare",
+  "department": "Cardiology",
+  "discharge_to": "Home-care"
+}
