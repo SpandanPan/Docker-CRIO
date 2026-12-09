@@ -1,5 +1,9 @@
+# Keep the build small and honest: the model must be TRAINED in the image, not copied
 **/__pycache__
 **/.venv
 .DS_Store
-data/qcare.csv
 *.md
+make_data.py
+explore_data.py
+qcare_model.pkl
+threshold.json

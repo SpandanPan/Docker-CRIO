@@ -1,11 +1,11 @@
-# Session 5: put an API in front of the model
+# Session 5: from data to a deployed API
 
 By the end you have a service that anyone can call with one patient, and get a prediction back.
 
 ```text
 07-qcare-model            08-qcare-api               Docker Hub        Cloud
 qcare-model:0.1.0  --->   qcare-api:0.1.0   --->     push     --->     deploy
-(model)                   (model + FastAPI)
+(data + training)         (model + FastAPI)
 ```
 
 > This is the class demo, on synthetic data. Crio's official byte uses its own model, so its
@@ -19,26 +19,35 @@ qcare-model:0.1.0  --->   qcare-api:0.1.0   --->     push     --->     deploy
 ## Setup
 
 ```bash
-# We start from the repository root and build the model image
-cd 07-qcare-model
-docker build -t qcare-model:0.1.0 .
-
-# We run it: it scores 20 patients from a file, then stops. Patient 1 = 0.6849
-docker run --rm qcare-model:0.1.0
-
-# We check the image exists (expect one row)
-docker images qcare-model:0.1.0
-
-# We move to the API project
-cd ../08-qcare-api
-
-# We create and activate a Python environment   (Windows Git Bash: source .venv/Scripts/activate)
+# Start from the repository root (the folder with 07-qcare-model and 08-qcare-api)
+# We create and activate a Python environment, in 08-qcare-api   (Windows Git Bash: source .venv/Scripts/activate)
+cd 08-qcare-api
 python3 -m venv .venv
 source .venv/bin/activate
-
-# We install the packages
+python --version                   # must be 3.11, 3.12 or 3.13
 pip install -r requirements-dev.txt
+
+# We go to the model folder
+cd ../07-qcare-model
+
+# We look at the data: one row = one patient, and see it as JSON
+python explore_data.py
+
+# We TRAIN the model inside the image (--progress=plain shows the training output)
+docker build --progress=plain -t qcare-model:0.1.0 .
+
+# We run it: it scores 20 patients, then stops. Patient 1 = 0.6849
+docker run --rm qcare-model:0.1.0
+
+# Optional: push it to Docker Hub
+docker tag qcare-model:0.1.0 YOUR_USERNAME/qcare-model:0.1.0
+docker push YOUR_USERNAME/qcare-model:0.1.0
+
+# We go back to the API project: every command from here runs in 08-qcare-api
+cd ../08-qcare-api
 ```
+
+On a Mac, if `python --version` says 3.9: `brew install python@3.12`, delete `.venv`, and create it again with `python3.12 -m venv .venv`.
 
 ### Warm-up: your first API
 
