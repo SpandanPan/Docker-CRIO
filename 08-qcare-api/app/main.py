@@ -24,9 +24,11 @@ def read_threshold(path):
 @asynccontextmanager
 async def lifespan(app):
     # Code before "yield" runs ONCE, when the service starts
-    # TODO Milestone 2a: load the model and the threshold into state.
-    #   The file paths are in os.environ["QCARE_MODEL"] and os.environ["QCARE_THRESHOLD"]
-    # TODO Milestone 2b: if loading fails, do NOT crash. Keep the reason in state["error"].
+    try:
+        state["model"] = joblib.load(os.environ["QCARE_MODEL"])
+        state["threshold"] = read_threshold(os.environ["QCARE_THRESHOLD"])
+    except Exception as e:
+        state["error"] = f"{type(e).__name__}: {e}"  # keep the reason, do not crash
     yield
 
 
@@ -43,9 +45,12 @@ def health():
 def predict(record: PatientRecord):
     # TODO Milestone 3b: if no model is loaded, answer 503 instead of crashing.
 
-    # TODO Milestone 2c: score one patient and return a Prediction. Four steps:
-    #   1. turn the record into a one-row table
-    #   2. ask the model for the probability
-    #   3. compare it with the threshold to get the label
-    #   4. return a Prediction
-    raise HTTPException(status_code=501, detail="TODO: finish Milestone 2")
+    row = pd.DataFrame([record.model_dump()])                        # 1. one-row table
+    probability = float(state["model"].predict_proba(row)[0, 1])     # 2. ask the model
+    label = int(probability >= state["threshold"])                   # 3. decide
+    return Prediction(                                               # 4. answer
+        label=label,
+        probability=round(probability, 4),
+        threshold_used=state["threshold"],
+        model_version=MODEL_VERSION,
+    )

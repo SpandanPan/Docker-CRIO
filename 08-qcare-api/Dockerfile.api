@@ -9,6 +9,8 @@ COPY requirements.txt ./requirements-api.txt
 RUN pip install --no-cache-dir -r requirements-api.txt
 
 COPY app/ ./app/
+# Let appuser read our code, whatever permissions the files had on the laptop
+RUN chmod -R a+rX /srv/app
 
 ENV MODEL_VERSION=0.1.0
 USER appuser
