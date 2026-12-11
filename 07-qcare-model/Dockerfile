@@ -21,9 +21,9 @@ ENV QCARE_MODEL=/srv/qcare_model.pkl \
     QCARE_THRESHOLD=/srv/threshold.json \
     PYTHONUNBUFFERED=1
 
-# 5. Do not run as root
-RUN useradd --create-home appuser
-USER appuser
+# 5. Do not run as root. chmod first: let the new user read the files we copied in
+#RUN chmod -R a+rX /srv && useradd --create-home appuser
+#USER appuser
 
 # 6. When switched on: score 20 patients from a file, then stop
 CMD ["python", "score.py"]

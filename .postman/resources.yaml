@@ -1,0 +1,7 @@
+# Use this workspace to collaborate
+workspace:
+  id: ab88e25e-3fd8-4db0-808c-1bbb2447f4a1
+
+localResources:
+  collections:
+    - ../08-qcare-api/postman/QCare_API.postman_collection.json
