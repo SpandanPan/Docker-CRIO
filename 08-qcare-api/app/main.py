@@ -1,4 +1,5 @@
 """The QServe prediction service."""
+
 import json
 import os
 from contextlib import asynccontextmanager
@@ -10,7 +11,9 @@ from fastapi.responses import JSONResponse
 
 from app.schema import PatientRecord, Prediction
 
-MODEL_VERSION = os.environ.get("MODEL_VERSION", "dev")  # "dev" on a laptop, "0.1.0" in the image
+MODEL_VERSION = os.environ.get(
+    "MODEL_VERSION", "dev"
+)  # "dev" on a laptop, "0.1.0" in the image
 
 # Everything the service remembers between requests
 state = {"model": None, "threshold": None, "error": None}
@@ -37,18 +40,30 @@ app = FastAPI(title="QServe prediction service", lifespan=lifespan)
 
 @app.get("/health")
 def health():
-    # TODO Milestone 3a: 200 when the model is loaded, 503 with the reason when it is not.
-    return {"status": "TODO"}
+    if state["model"] is None:
+        return JSONResponse(
+            status_code=503,
+            content={
+                "status": "unavailable",
+                "model_loaded": False,
+                "model_version": MODEL_VERSION,
+                "error": state["error"],
+            },
+        )
+    return {"status": "ok", "model_loaded": True, "model_version": MODEL_VERSION}
 
 
 @app.post("/predict", response_model=Prediction)
 def predict(record: PatientRecord):
-    # TODO Milestone 3b: if no model is loaded, answer 503 instead of crashing.
+    if state["model"] is None:
+        raise HTTPException(
+            status_code=503, detail=f"model not loaded: {state['error']}"
+        )
 
-    row = pd.DataFrame([record.model_dump()])                        # 1. one-row table
-    probability = float(state["model"].predict_proba(row)[0, 1])     # 2. ask the model
-    label = int(probability >= state["threshold"])                   # 3. decide
-    return Prediction(                                               # 4. answer
+    row = pd.DataFrame([record.model_dump()])  # 1. one-row table
+    probability = float(state["model"].predict_proba(row)[0, 1])  # 2. ask the model
+    label = int(probability >= state["threshold"])  # 3. decide
+    return Prediction(  # 4. answer
         label=label,
         probability=round(probability, 4),
         threshold_used=state["threshold"],

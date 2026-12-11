@@ -12,6 +12,9 @@ COPY app/ ./app/
 # Let appuser read our code, whatever permissions the files had on the laptop
 RUN chmod -R a+rX /srv/app
 
+# Create a non-root user
+RUN useradd --create-home appuser
+
 ENV MODEL_VERSION=0.1.0
 USER appuser
 EXPOSE 8000
